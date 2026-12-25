@@ -1,64 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Feliz cumple, Viole </title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061b20">
+<title>Cuenta regresiva</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-body{
-  overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;
-  background:radial-gradient(circle at 50% 20%,#7c3aed 0,#3b176d 35%,#130725 75%,#08030f 100%);
-}
-.stars{position:fixed;inset:0;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:45px 45px;opacity:.22}
-.card{
-  position:relative;z-index:2;width:min(90%,700px);padding:55px 30px;
-  text-align:center;border:1px solid rgba(255,255,255,.2);
-  border-radius:30px;background:rgba(20,8,38,.58);backdrop-filter:blur(12px);
-  box-shadow:0 25px 80px rgba(0,0,0,.45);
-}
-.emoji{font-size:4rem;animation:float 2.5s ease-in-out infinite}
-h1{margin:10px 0;font-size:clamp(3rem,10vw,6.5rem);line-height:.95}
-h1 span{color:#e9b7ff}
-p{font-size:1.2rem;line-height:1.6;margin:20px auto;max-width:520px;color:#eee}
-button{
-  border:0;border-radius:999px;padding:14px 24px;font-size:1rem;font-weight:700;
-  color:#271033;background:#f3c4ff;cursor:pointer;box-shadow:0 8px 25px rgba(214,126,255,.3);
-}
-button:hover{transform:translateY(-2px)}
-#message{display:none;margin-top:20px;font-size:1.15rem;color:#ffdfff}
-.confetti{position:fixed;top:-20px;width:10px;height:18px;z-index:3;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@keyframes float{50%{transform:translateY(-10px) rotate(3deg)}}
+:root{color-scheme:dark;--bg:#061b20;--cyan:#42f5df;--muted:#9bb9bd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#12434b 0,transparent 55%),var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#efffff}
+main{width:min(760px,100%);text-align:center;padding:clamp(24px,6vw,56px);border:1px solid #1b5960;border-radius:28px;background:linear-gradient(145deg,#0c3038ef,#071d23f2);box-shadow:0 24px 90px #0008}
+.tag{color:var(--cyan);letter-spacing:.22em;text-transform:uppercase;font-size:.75rem;font-weight:700}
+h1{font-size:clamp(2rem,7vw,4.3rem);line-height:1.05;margin:18px 0 12px}
+.sub{color:var(--muted);margin:0 0 38px}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.unit{padding:22px 8px;border-radius:18px;background:#061a20;border:1px solid #17464d}
+.value{display:block;font-variant-numeric:tabular-nums;font-size:clamp(2rem,8vw,4.5rem);font-weight:750;color:var(--cyan);line-height:1.1}
+.label{display:block;margin-top:10px;color:var(--muted);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.status{margin:30px 0 0;color:var(--muted);font-size:.9rem}.status strong{color:var(--cyan);font-weight:600}
+.small{margin-top:10px;color:#71949a;font-size:.78rem}
+@media(max-width:480px){.timer{gap:7px}.unit{padding:16px 4px;border-radius:13px}.label{font-size:.65rem;letter-spacing:.06em}}
 </style>
 </head>
 <body>
-<div class="stars"></div>
-<main class="card">
-  <div class="emoji">🎂✨</div>
-  <h1>¡Feliz cumple,<br><span>Viole!</span> </h1>
-  <p>Hoy es tu día, así que esta página es especialmente para vos. Espero que tengas un cumple increíble, lleno de momentos lindos, risas y gente que te quiere mucho. 🎉</p>
-  <button onclick="celebrate()">🎊 Abrir sorpresa</button>
-  <div id="message"> Que tengas un día hermoso. ¡Feliz cumpleaños, Viole! 🥳</div>
+<main>
+<div class="tag">Cuenta regresiva</div>
+<h1 id="title">Falta muy poco ✨</h1>
+<p class="sub">Tiempo restante hasta las 00:00 en Argentina</p>
+<section class="timer" aria-label="Tiempo restante">
+<div class="unit"><span class="value" id="days">00</span><span class="label">Días</span></div>
+<div class="unit"><span class="value" id="hours">00</span><span class="label">Horas</span></div>
+<div class="unit"><span class="value" id="minutes">00</span><span class="label">Minutos</span></div>
+<div class="unit"><span class="value" id="seconds">00</span><span class="label">Segundos</span></div>
+</section>
+<p class="status" id="status">Comparando el reloj del dispositivo con la hora de Internet…</p>
+<p class="small" id="comparison">Preparando sincronización…</p>
 </main>
 <script>
-function celebrate(){
-  document.getElementById('message').style.display='block';
-  for(let i=0;i<90;i++){
-    const c=document.createElement('div');
-    c.className='confetti';
-    c.style.left=Math.random()*100+'vw';
-    c.style.animationDuration=(2+Math.random()*3)+'s';
-    c.style.animationDelay=Math.random()*0.7+'s';
-    c.style.background=['#f3c4ff','#fff','#d8b4fe','#c084fc','#fde68a'][Math.floor(Math.random()*5)];
-    c.style.transform='rotate('+Math.random()*360+'deg)';
-    document.body.appendChild(c);
-    setTimeout(()=>c.remove(),6000);
-  }
+(()=>{
+const $=id=>document.getElementById(id);
+const providers=[
+async()=>{const r=await fetch('https://timeapi.io/api/Time/current/zone?timeZone=America/Argentina/Buenos_Aires',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();const t=Date.parse(d.dateTime);if(!Number.isFinite(t))throw Error();return t;},
+async()=>{const r=await fetch('https://worldtimeapi.org/api/timezone/America/Argentina/Buenos_Aires',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();const t=Number(d.unixtime)*1000;if(!Number.isFinite(t))throw Error();return t;},
+async()=>{const r=await fetch('https://worldclockapi.com/api/json/utc/now',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();const t=Date.parse(d.currentDateTime);if(!Number.isFinite(t))throw Error();return t;}
+];
+let base=Date.now(),basePerf=performance.now();
+async function sync(){
+for(let i=0;i<providers.length;i++){
+try{
+const start=performance.now();
+const server=await Promise.race([providers[i](),new Promise((_,rej)=>setTimeout(()=>rej(Error('timeout')),5000))]);
+const end=performance.now();base=server+(end-start)/2;basePerf=end;
+const diff=base-Date.now();
+$('status').innerHTML='Hora sincronizada con <strong>Internet</strong>';
+$('comparison').textContent='Diferencia con el reloj del dispositivo: '+(diff>=0?'+':'')+(diff/1000).toFixed(2)+' s · Fuente: '+['TimeAPI','WorldTimeAPI','WorldClockAPI'][i];
+return;
+}catch(e){}
 }
+base=Date.now();basePerf=performance.now();
+$('status').textContent='No se pudo consultar Internet; usando el reloj del dispositivo.';
+$('comparison').textContent='Se volverá a intentar automáticamente.';
+}
+function render(){
+const current=base+(performance.now()-basePerf);
+const local=new Date(current-10800000);
+const target=Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate()+1,3,0,0);
+let left=Math.max(0,target-current);
+const d=Math.floor(left/86400000);left%=86400000;
+const h=Math.floor(left/3600000);left%=3600000;
+const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+$('days').textContent=String(d).padStart(2,'0');
+$('hours').textContent=String(h).padStart(2,'0');
+$('minutes').textContent=String(m).padStart(2,'0');
+$('seconds').textContent=String(s).padStart(2,'0');
+if(target-current<=0)$('title').textContent='¡Llegó la hora! 🎉';
+}
+sync();setInterval(render,200);setInterval(sync,60000);render();
+})();
 </script>
 </body>
 </html>
